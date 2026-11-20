@@ -10,6 +10,8 @@ import {categories} from "../../services/apis.js";
 import {IoIosArrowDropdownCircle} from "react-icons/io";
 const Navbar = () =>{
     const {token} = useSelector((state) => state.auth);
+    console.log("Navbar Token:", token);
+    console.log("Token Type:", typeof token);
     const {user}  = useSelector((state) => state.profile);
     const {TotalItems} = useSelector((state) => state.cart)
     const location = useLocation();

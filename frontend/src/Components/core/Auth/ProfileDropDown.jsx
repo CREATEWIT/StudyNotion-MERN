@@ -9,8 +9,10 @@ import { logout } from "../../../services/operations/authAPI";
 
 export default function ProfileDropDown() {
     const { user } = useSelector((state) => state.profile);
+
     const dispatch = useDispatch();
     const navigate = useNavigate();
+
     const [open, setOpen] = useState(false);
     const ref = useRef(null);
 
@@ -19,52 +21,65 @@ export default function ProfileDropDown() {
     if (!user) return null;
 
     return (
-        <button className="relative" onClick={() => setOpen(true)}>
-            <div className="flex items-center gap-x-1">
+        <div className="relative" ref={ref}>
+
+            {/* Profile Button */}
+            <button
+                type="button"
+                onClick={() => setOpen((prev) => !prev)}
+                className="flex items-center gap-x-2"
+            >
                 <img
                     src={user?.image}
                     alt={`profile-${user?.firstName}`}
-                    className="aspect-square w-[30px] rounded-full object-cover"
+                    onError={(e) => {
+                        e.currentTarget.src =
+                            `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+                                user?.firstName || "User"
+                            )}`;
+                    }}
+                    className="h-[30px] w-[30px] rounded-full object-cover"
                 />
-                <AiOutlineCaretDown className="text-sm text-richblack-100" />
-            </div>
 
+                <AiOutlineCaretDown className="text-sm text-richblack-100" />
+            </button>
+
+            {/* Dropdown Menu */}
             {open && (
                 <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute top-[118%] right-0 z-[1000] divide-y-[1px]
-                    divide-richblack-700 overflow-hidden rounded-md border-[1px]
-                    border-richblack-700 bg-richblack-800"
-                    ref={ref}
+                    className="absolute right-0 top-[120%] z-[1000]
+                    min-w-[160px] overflow-hidden rounded-md
+                    border border-richblack-700 bg-richblack-800 shadow-lg"
                 >
+
+                    {/* Dashboard */}
                     <Link
                         to="/dashboard/my-profile"
                         onClick={() => setOpen(false)}
+                        className="flex items-center gap-x-2 px-4 py-3
+                        text-sm text-richblack-100 hover:bg-richblack-700"
                     >
-                        <div
-                            className="flex w-full items-center gap-x-1 py-[10px]
-                            px-[12px] text-sm text-richblack-100 hover:bg-richblack-700
-                            hover:text-richblack-25"
-                        >
-                            <VscDashboard className="text-lg" />
-                            Dashboard
-                        </div>
+                        <VscDashboard className="text-lg" />
+                        Dashboard
                     </Link>
 
-                    <div
+                    {/* Logout */}
+                    <button
+                        type="button"
                         onClick={() => {
-                            dispatch(logout(navigate));
                             setOpen(false);
+                            dispatch(logout(navigate));
                         }}
-                        className="flex w-full items-center gap-x-1 py-[10px]
-                        px-[12px] text-sm text-richblack-100 hover:bg-richblack-700
-                        hover:text-richblack-25"
+                        className="flex w-full items-center gap-x-2
+                        px-4 py-3 text-sm text-richblack-100
+                        hover:bg-richblack-700"
                     >
                         <VscSignOut className="text-lg" />
                         Logout
-                    </div>
+                    </button>
+
                 </div>
             )}
-        </button>
+        </div>
     );
 }

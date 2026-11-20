@@ -2,7 +2,7 @@ import { toast } from "react-hot-toast"
 import { setLoading, setToken } from "../../slices/authSlice"
 import { resetCart } from "../../slices/cartSlice"
 import { setUser } from "../../slices/profileSlice"
-import { apiConnector } from "../apiconnector"
+import { apiConnector } from "../apiConnector.js"
 import { endpoints } from "../apis"
 
 const {
@@ -74,13 +74,17 @@ export function signUp(
       navigate("/login")
     } catch (error) {
       console.log("SIGNUP API ERROR............", error)
-      toast.error("Signup Failed")
-      navigate("/signup")
+      // Show the exact error message sent by your backend
+      const errorMessage =
+        error.response?.data?.message || "Signup Failed. Please try again."
+      toast.error(errorMessage)
+      // Removed navigate("/signup") here so users can fix a wrong OTP without re-entering the form
     }
     dispatch(setLoading(false))
     toast.dismiss(toastId)
   }
 }
+
 
 export function login(email, password, navigate) {
   return async (dispatch) => {
@@ -105,6 +109,7 @@ export function login(email, password, navigate) {
         : `https://api.dicebear.com/5.x/initials/svg?seed=${response.data.user.firstName} ${response.data.user.lastName}`
       dispatch(setUser({ ...response.data.user, image: userImage }))
       localStorage.setItem("token", JSON.stringify(response.data.token))
+      localStorage.setItem("user", JSON.stringify(response.data.user))
       navigate("/dashboard/my-profile")
     } catch (error) {
       console.log("LOGIN API ERROR............", error)
