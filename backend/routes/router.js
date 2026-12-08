@@ -11,6 +11,7 @@ const { resetPasswordToken, resetPassword } = require("../controllers/ResetPassw
 const { creteRating, getAverageRating, getAllRatingAndReview } = require("../controllers/RatingAndReview");
 const { capturePayments, verifySignature } = require("../controllers/Payments");
 const { createCategory, showAllCategory, categoryPageDetails } = require("../controllers/Category");
+const {getEnrolledCourses,} = require("../controllers/Profile");
 
 // ==================== AUTH ROUTES ====================
 router.post("/auth/sendotp", sendOTP);
@@ -25,6 +26,8 @@ router.put("/profile/updateDisplayPicture", auth, updateDisplayPicture);
 router.put("/profile/updateProfile", auth, updateProfile);
 router.delete("/profile/deleteProfile", auth, deleteProfile);
 router.get("/profile/getUserDetails", auth, getAllUserProfile);
+router.get("/profile/getEnrolledCourses", auth, getEnrolledCourses);
+
 
 // ==================== COURSE & CATEGORY ROUTES ====================
 router.post("/course/createCourse", auth, createCourse);

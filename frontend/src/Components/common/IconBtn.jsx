@@ -5,7 +5,7 @@ const IconBtn = ({
   children,
   disabled = false,
   outline = false,
-  type = "button",
+  type = "submit",
 }) => {
   return (
     <button

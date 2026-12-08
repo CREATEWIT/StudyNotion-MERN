@@ -5,7 +5,7 @@ const PrivateRoute = ({children}) =>{
     if(token !== null)
         return children
     else
-        return <Navigate to='/logon'/>
+        return <Navigate to='/login'/>
 }
 
 export default PrivateRoute

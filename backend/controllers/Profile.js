@@ -250,3 +250,52 @@ exports.getAllUserProfile = async (req, res) => {
         });
     }
 };
+
+
+// ========================================
+// Get User Enrolled Courses
+// ========================================
+exports.getEnrolledCourses = async (req, res) => {
+    try {
+        const id = req.user?.id;
+
+        if (!id) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required",
+            });
+        }
+
+        const userDetails = await User.findById(id)
+            .populate({
+                path: "courses",
+                populate: {
+                    path: "courseContent",
+                    populate: {
+                        path: "subSection",
+                    },
+                },
+            })
+            .exec();
+
+        if (!userDetails) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Enrolled courses fetched successfully",
+            data: userDetails.courses,
+        });
+    } catch (error) {
+        console.error("Get Enrolled Courses Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch enrolled courses",
+        });
+    }
+};

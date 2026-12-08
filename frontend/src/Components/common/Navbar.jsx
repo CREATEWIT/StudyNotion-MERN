@@ -13,7 +13,7 @@ const Navbar = () =>{
     console.log("Navbar Token:", token);
     console.log("Token Type:", typeof token);
     const {user}  = useSelector((state) => state.profile);
-    const {TotalItems} = useSelector((state) => state.cart)
+    const {totalItems} = useSelector((state) => state.cart)
     const location = useLocation();
 
     //create SubLinks for Show Category in NavBar section
@@ -135,9 +135,9 @@ useEffect(() => {
                         <Link to ="/dashboard/cart" className="relative">
                             <AiOutlineShoppingCart/>
                             {
-                                TotalItems > 0 &&(
+                                totalItems > 0 &&(
                                     <span>
-                                        {TotalItems}
+                                        {totalItems}
                                     </span>
                                 )
                             } 

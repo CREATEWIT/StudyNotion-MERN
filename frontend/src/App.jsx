@@ -1,5 +1,6 @@
 
 import { Route, Routes } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import Home from "./pages/Home.jsx";
 import Navbar from "./Components/common/Navbar";
@@ -12,13 +13,20 @@ import Signup from "./pages/Signup";
 import UpdatePassword from "./pages/UpdatePassword";
 import VerifyEmail from "./pages/VerifyEmail.jsx";
 import About from "./pages/About.jsx";
+import Cart from "./Components/core/Dashboard/Cart";
+import AddCourse from "./Components/core/Dashboard/AddCourse/index.jsx";
+
 
 import MyProfile from "./Components/core/Dashboard/MyProfile";
 import Dashboard from "./pages/Dashboard";
 import Error from "./pages/Error";
 import Settings from "./Components/core/Dashboard/Settings/index.jsx";
+import EnrolledCourses from "./Components/core/Dashboard/EnrolledCourses.jsx"
+import { ACCOUNT_TYPE } from "./utils/constants"
 
 function App() {
+  const { user } = useSelector((state) => state.profile);
+
   return (
     <div className="min-h-screen w-full bg-richblack-900 flex flex-col font-inter text-white">
       <Navbar />
@@ -87,10 +95,25 @@ function App() {
             element={<MyProfile />}
           />
 
-          <Route
-            path="/dashboard/setting"
-            element={<Settings />}
-          />
+          <Route path="/dashboard/setting" element={<Settings />} />
+
+          {user?.accountType === ACCOUNT_TYPE.STUDENT && (
+            <>
+              <Route
+                path="dashboard/enrolled-courses"
+                element={<EnrolledCourses />}
+              />
+              <Route path="/dashboard/cart" element={<Cart />} />
+            </>
+          )}
+
+          {user?.accountType === ACCOUNT_TYPE.INSTRUCTOR && (
+            <>
+            <Route path="/dashboard/add-course" element={<AddCourse/>} />
+            </>
+          )}
+
+
         </Route>
 
         {/* 404 Route */}
