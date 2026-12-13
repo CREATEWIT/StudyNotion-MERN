@@ -50,6 +50,11 @@ const CourseSchema = new mongoose.Schema({
         required : true,
         ref : "User" 
     }],
+    status: {
+    type: String,
+    enum: ["Draft", "Published"],
+    default: "Draft",
+},
 
 });
 

@@ -1,7 +1,7 @@
 
 import { useSelector } from "react-redux";
 import { FaCheck } from "react-icons/fa";
-
+import PublishCourse from "./PublishCourse/publishCourse.jsx"
 import CourseInformationForm from "./CourseInformation/CourseInformationForm.jsx";
 import CourseBuilderForm from "./CourseBuilder/CourseBuilderForm.jsx";
 // import PublishCourse from "./PublishCourse/PublishCourse.jsx";
@@ -75,7 +75,7 @@ const RenderSteps = () => {
 
         {step === 2 && <CourseBuilderForm />}
 
-        {/* {step === 3 && <PublishCourse />} */}
+        {step === 3 && <PublishCourse />}
 
       </div>
 

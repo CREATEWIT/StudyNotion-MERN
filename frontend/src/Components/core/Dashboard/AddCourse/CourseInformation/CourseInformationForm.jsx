@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useSelector, useDispatch } from "react-redux";
 import { MdOutlineCurrencyRupee } from "react-icons/md";
 import { toast } from "react-hot-toast";
+import Upload from "../Upload.jsx";
 
 import {
   addCourseDetails,
@@ -408,39 +409,14 @@ const CourseInformationForm = () => {
         control={control}
       />
 
-      {/* Course Thumbnail */}
-      <div>
-        <label htmlFor="thumbnailImage" className="text-richblack-5">
-          Course Thumbnail
-          {!editCourse && (
-            <sup className="text-pink-200">*</sup>
-          )}
-        </label>
-
-        <input
-          id="thumbnailImage"
-          type="file"
-          accept="image/*"
-          {...register("thumbnailImage", {
-            required: !editCourse
-              ? "Course thumbnail is required"
-              : false,
-          })}
-          className="w-full"
-        />
-
-        {editCourse && course?.thumbnail && (
-          <p className="mt-2 text-sm text-richblack-300">
-            A thumbnail already exists. Upload another image to replace it.
-          </p>
-        )}
-
-        {errors.thumbnailImage && (
-          <span className="text-pink-200">
-            {errors.thumbnailImage.message}
-          </span>
-        )}
-      </div>
+      <Upload
+  name="thumbnailImage"
+  label="Course Thumbnail"
+  register={register}
+  setValue={setValue}
+  errors={errors}
+  editData={editCourse ? course?.thumbnail : null}
+/>
 
       {/* Buttons */}
       <div className="flex flex-wrap items-center gap-4">

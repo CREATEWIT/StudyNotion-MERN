@@ -7,7 +7,7 @@ exports.createSubSection = async(req,res) =>{
         //fetch Data
         const {sectionId, title,description,timeDuration} = req.body
         if(!sectionId || !title || !description || !timeDuration){
-            return res.status(403).json({
+            return res.status(400).json({
                 success : false,
                 message : "All Field necessary",
             });

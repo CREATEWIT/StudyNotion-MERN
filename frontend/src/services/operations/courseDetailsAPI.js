@@ -134,18 +134,21 @@ export const createSection = async (data, token) => {
     const response = await apiConnector("POST", CREATE_SECTION_API, data, {
       Authorization: `Bearer ${token}`,
     })
-    console.log("CREATE SECTION API RESPONSE............", response)
+    console.log(
+    "CREATE SECTION RESPONSE:",
+    JSON.stringify(response.data, null, 2)
+);
     if (!response?.data?.success) {
       throw new Error("Could Not Create Section")
     }
     toast.success("Course Section Created")
-    result = response?.data?.updatedCourse
+    result = response?.data?.updatedCourseDetails;
   } catch (error) {
     console.log("CREATE SECTION API ERROR............", error)
     toast.error(error.message)
   }
   toast.dismiss(toastId)
-  return result
+  return result;
 }
 
 // create a subsection
@@ -161,7 +164,7 @@ export const createSubSection = async (data, token) => {
       throw new Error("Could Not Add Lecture")
     }
     toast.success("Lecture Added")
-    result = response?.data?.data
+    result = response?.data?.updatedSectionDetails;
   } catch (error) {
     console.log("CREATE SUB-SECTION API ERROR............", error)
     toast.error(error.message)
@@ -172,62 +175,100 @@ export const createSubSection = async (data, token) => {
 
 // update a section
 export const updateSection = async (data, token) => {
-  let result = null
-  const toastId = toast.loading("Loading...")
-  try {
-    const response = await apiConnector("POST", UPDATE_SECTION_API, data, {
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("UPDATE SECTION API RESPONSE............", response)
-    if (!response?.data?.success) {
-      throw new Error("Could Not Update Section")
+    const toastId = toast.loading("Updating section...");
+
+    try {
+        const response = await apiConnector(
+            "PUT",
+            UPDATE_SECTION_API,
+            data,
+            {
+                Authorization: `Bearer ${token}`,
+            }
+        );
+
+        console.log("UPDATE API DATA:", response.data);
+
+        if (!response?.data?.success) {
+            throw new Error(response?.data?.message || "Update failed");
+        }
+
+        return response.data.section;
+
+    } catch (error) {
+        console.error("UPDATE SECTION ERROR:", error);
+        toast.error(error?.response?.data?.message || error.message);
+        return null;
+    } finally {
+        toast.dismiss(toastId);
     }
-    toast.success("Course Section Updated")
-    result = response?.data?.data
-  } catch (error) {
-    console.log("UPDATE SECTION API ERROR............", error)
-    toast.error(error.message)
-  }
-  toast.dismiss(toastId)
-  return result
-}
+};
 
 // update a subsection
+
 export const updateSubSection = async (data, token) => {
-  let result = null
-  const toastId = toast.loading("Loading...")
-  try {
-    const response = await apiConnector("POST", UPDATE_SUBSECTION_API, data, {
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("UPDATE SUB-SECTION API RESPONSE............", response)
-    if (!response?.data?.success) {
-      throw new Error("Could Not Update Lecture")
+    const toastId = toast.loading("Updating subsection...");
+
+    try {
+        const response = await apiConnector(
+            "PUT",
+            UPDATE_SUBSECTION_API,
+            data,
+            {
+                Authorization: `Bearer ${token}`,
+            }
+        );
+
+        console.log("UPDATE SUBSECTION RESPONSE:", response.data);
+
+        if (!response?.data?.success) {
+            throw new Error(
+                response?.data?.message || "Could not update subsection"
+            );
+        }
+
+        toast.success("Lecture Updated");
+
+        return (
+            response.data.updatedSubSection ||
+            response.data.section ||
+            response.data.data?.section ||
+            response.data
+        );
+
+    } catch (error) {
+        console.error("UPDATE SUBSECTION ERROR:", error);
+
+        toast.error(
+            error?.response?.data?.message || error.message
+        );
+
+        return null;
+
+    } finally {
+        toast.dismiss(toastId);
     }
-    toast.success("Lecture Updated")
-    result = response?.data?.data
-  } catch (error) {
-    console.log("UPDATE SUB-SECTION API ERROR............", error)
-    toast.error(error.message)
-  }
-  toast.dismiss(toastId)
-  return result
-}
+};
+
 
 // delete a section
 export const deleteSection = async (data, token) => {
   let result = null
   const toastId = toast.loading("Loading...")
   try {
-    const response = await apiConnector("POST", DELETE_SECTION_API, data, {
+    const response = await apiConnector("DELETE", DELETE_SECTION_API, data, {
       Authorization: `Bearer ${token}`,
     })
     console.log("DELETE SECTION API RESPONSE............", response)
+    console.log(
+    "DELETE RESPONSE BODY:",
+    JSON.stringify(response.data, null, 2)
+);
     if (!response?.data?.success) {
       throw new Error("Could Not Delete Section")
     }
     toast.success("Course Section Deleted")
-    result = response?.data?.data
+    result = response?.data
   } catch (error) {
     console.log("DELETE SECTION API ERROR............", error)
     toast.error(error.message)
@@ -236,26 +277,47 @@ export const deleteSection = async (data, token) => {
   return result
 }
 // delete a subsection
+
+
 export const deleteSubSection = async (data, token) => {
-  let result = null
-  const toastId = toast.loading("Loading...")
-  try {
-    const response = await apiConnector("POST", DELETE_SUBSECTION_API, data, {
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("DELETE SUB-SECTION API RESPONSE............", response)
-    if (!response?.data?.success) {
-      throw new Error("Could Not Delete Lecture")
+    const toastId = toast.loading("Deleting subsection...");
+
+    try {
+        const response = await apiConnector(
+            "DELETE",
+            DELETE_SUBSECTION_API,
+            data,
+            {
+                Authorization: `Bearer ${token}`,
+            }
+        );
+
+        console.log("DELETE SUBSECTION RESPONSE:", response.data);
+
+        if (!response?.data?.success) {
+            throw new Error(
+                response?.data?.message || "Could not delete subsection"
+            );
+        }
+
+        toast.success("Lecture Deleted");
+
+        return response.data;
+
+    } catch (error) {
+        console.error("DELETE SUBSECTION ERROR:", error);
+
+        toast.error(
+            error?.response?.data?.message || error.message
+        );
+
+        return null;
+
+    } finally {
+        toast.dismiss(toastId);
     }
-    toast.success("Lecture Deleted")
-    result = response?.data?.data
-  } catch (error) {
-    console.log("DELETE SUB-SECTION API ERROR............", error)
-    toast.error(error.message)
-  }
-  toast.dismiss(toastId)
-  return result
-}
+};
+
 
 // fetching all courses under a specific instructor
 export const fetchInstructorCourses = async (token) => {

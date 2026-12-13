@@ -156,7 +156,6 @@ exports.deleteSection = async (req, res) => {
                 message: "Section not found",
             });
         }
-
         return res.status(200).json({
             success: true,
             message: "Section deleted successfully",

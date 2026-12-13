@@ -167,3 +167,63 @@ exports.getCourseDetails = async (req, res) => {
         });
     }
 };
+
+
+// Edit Course Handler
+exports.editCourse = async (req, res) => {
+    try {
+        const { courseId, status } = req.body;
+
+        if (!courseId) {
+            return res.status(400).json({
+                success: false,
+                message: "Course ID is required",
+            });
+        }
+
+        if (!["Draft", "Published"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid course status",
+            });
+        }
+
+        const userId = req.user.id;
+
+        const updatedCourse = await Course.findOneAndUpdate(
+            {
+                _id: courseId,
+                courseInstructor: userId,
+            },
+            {
+                status: status,
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
+
+        if (!updatedCourse) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found or you are not authorized",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Course updated successfully",
+            data: updatedCourse,
+        });
+
+    } catch (error) {
+        console.error("EDIT COURSE ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update course",
+            error: error.message,
+        });
+    }
+};
