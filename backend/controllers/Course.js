@@ -2,6 +2,10 @@ const User = require("../models/User");
 const Category = require("../models/Category");
 const Course = require("../models/Course");
 const {uploadImageToCloudinary} = require("../utils/imageUploader");
+const Section = require("../models/Section");
+const SubSection = require("../models/SubSection");
+const mongoose = require("mongoose");
+const CourseProgress = require("../models/CourseProgress");
 
 //Create Course Handler Function
 exports.createCourse = async(req,res) =>{
@@ -223,6 +227,261 @@ exports.editCourse = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to update course",
+            error: error.message,
+        });
+    }
+};
+
+
+// Get all courses created by the logged-in instructor
+exports.getInstructorCourses = async (req, res) => {
+    try {
+        // Get instructor ID from authentication middleware
+        const instructorId = req.user.id;
+
+        // Fetch instructor courses
+        const instructorCourses = await Course.find({
+            courseInstructor: instructorId,
+        })
+            .populate("category")
+            .populate("courseContent")
+            .sort({ _id: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Instructor courses fetched successfully",
+            data: instructorCourses,
+        });
+
+    } catch (error) {
+        console.error("GET INSTRUCTOR COURSES ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch instructor courses",
+            error: error.message,
+        });
+    }
+};
+
+// Delete Course Handler
+
+exports.deleteCourse = async (req, res) => {
+    try {
+        const { courseId } = req.body;
+        const userId = req.user.id;
+
+        if (!courseId) {
+            return res.status(400).json({
+                success: false,
+                message: "Course ID is required",
+            });
+        }
+
+         // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid course ID",
+            });
+        }
+
+        // 1. Verify course ownership
+        const course = await Course.findOne({
+            _id: courseId,
+            courseInstructor: userId,
+        });
+
+        if (!course) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found or unauthorized",
+            });
+        }
+
+        // 2. Get all section IDs
+        const sectionIds = course.courseContent || [];
+
+        // 3. Find all sections and collect subsection IDs
+        const sections = await Section.find({
+            _id: { $in: sectionIds },
+        });
+
+        const subSectionIds = sections.flatMap(
+            (section) => section.subSection || []
+        );
+
+        // 4. Delete all subsections
+        if (subSectionIds.length > 0) {
+            await SubSection.deleteMany({
+                _id: { $in: subSectionIds },
+            });
+        }
+
+        // 5. Delete all sections
+        if (sectionIds.length > 0) {
+            await Section.deleteMany({
+                _id: { $in: sectionIds },
+            });
+        }
+
+        // 6. Remove course from instructor
+        await User.findByIdAndUpdate(userId, {
+            $pull: { courses: courseId },
+        });
+
+        // 7. Remove course from category
+        await Category.findByIdAndUpdate(course.category, {
+            $pull: { courses: courseId },
+        });
+
+        // 8. Delete course
+        await Course.findByIdAndDelete(courseId);
+
+        return res.status(200).json({
+            success: true,
+            message: "Course and related content deleted successfully",
+        });
+
+    } catch (error) {
+        console.error("DELETE COURSE ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete course",
+            error: error.message,
+        });
+    }
+};
+
+
+
+exports.getFullCourseDetails = async (req, res) => {
+    try {
+        const { courseId } = req.body;
+        const userId = req.user.id;
+
+        if (!courseId || !mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid Course ID is required",
+            });
+        }
+
+        // Find course
+        const courseDetails = await Course.findById(courseId)
+            .populate({
+                path: "courseInstructor",
+                populate: {
+                    path: "additionalDetails",
+                },
+            })
+            .populate("category")
+            .populate({
+                path: "courseContent",
+                populate: {
+                    path: "subSection",
+                },
+            });
+
+        if (!courseDetails) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found",
+            });
+        }
+
+        // Verify student enrollment
+        const isEnrolled = courseDetails.studentEnrolled.some(
+            (studentId) => studentId.toString() === userId.toString()
+        );
+
+        if (!isEnrolled) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not enrolled in this course",
+            });
+        }
+
+        // Fetch student progress
+        const courseProgress = await CourseProgress.findOne({
+            courseID: courseId,
+            userId: userId,
+        });
+
+        const completedVideos =
+            courseProgress?.completedVideos || [];
+
+        return res.status(200).json({
+            success: true,
+            message: "Full course details fetched successfully",
+            data: {
+                courseDetails,
+                completedVideos,
+            },
+        });
+
+    } catch (error) {
+        console.error("GET FULL COURSE DETAILS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch full course details",
+            error: error.message,
+        });
+    }
+};
+
+
+exports.getInstructorCourseDetails = async (req, res) => {
+    try {
+        const { courseId } = req.body;
+        const instructorId = req.user.id;
+
+        if (!courseId || !mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid Course ID is required",
+            });
+        }
+
+        const courseDetails = await Course.findOne({
+            _id: courseId,
+            courseInstructor: instructorId,
+        })
+            .populate({
+                path: "courseInstructor",
+                populate: {
+                    path: "additionalDetails",
+                },
+            })
+            .populate("category")
+            .populate({
+                path: "courseContent",
+                populate: {
+                    path: "subSection",
+                },
+            });
+
+        if (!courseDetails) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found or unauthorized",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Instructor course details fetched successfully",
+            data: courseDetails,
+        });
+
+    } catch (error) {
+        console.error("GET INSTRUCTOR COURSE DETAILS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch instructor course details",
             error: error.message,
         });
     }

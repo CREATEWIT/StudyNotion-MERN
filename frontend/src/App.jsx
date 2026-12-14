@@ -15,7 +15,8 @@ import VerifyEmail from "./pages/VerifyEmail.jsx";
 import About from "./pages/About.jsx";
 import Cart from "./Components/core/Dashboard/Cart";
 import AddCourse from "./Components/core/Dashboard/AddCourse/index.jsx";
-
+import MyCourses from "./Components/core/Dashboard/MyCourses.jsx";
+import EditCourse from "./Components/core/Dashboard/EditCourse/index.jsx";
 
 import MyProfile from "./Components/core/Dashboard/MyProfile";
 import Dashboard from "./pages/Dashboard";
@@ -110,6 +111,8 @@ function App() {
           {user?.accountType === ACCOUNT_TYPE.INSTRUCTOR && (
             <>
             <Route path="/dashboard/add-course" element={<AddCourse/>} />
+            <Route path="/dashboard/my-courses" element={<MyCourses/>} />
+            <Route path="/dashboard/edit-course/:courseId" element={<EditCourse/>} />
             </>
           )}
 

@@ -90,7 +90,7 @@ exports.isAdmin = (req,res,next) =>{
     }
 }
 //Instructor Route
-exports.Instructor = (req,res,next) =>{
+exports.isInstructor = (req,res,next) =>{
     try{
         if(req.user.accountType !== "Instructor"){
             return res.status(401).json({

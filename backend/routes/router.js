@@ -1,9 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const { auth } = require("../middlewares/auth");
+const { auth, isInstructor } = require("../middlewares/auth");
 
 const { sendOTP, signUp, Login, changePassword } = require("../controllers/Auth");
-const { createCourse, showAllCourses, getCourseDetails, editCourse,} = require("../controllers/Course");
+const { createCourse, showAllCourses, getCourseDetails, editCourse,  getInstructorCourses,deleteCourse,getFullCourseDetails, getInstructorCourseDetails,} = require("../controllers/Course");
 const { createSection, updateSection, deleteSection } = require("../controllers/Section");
 const { createSubSection, updateSubSection, deleteSubSection } = require("../controllers/SubSection");
 const { updateDisplayPicture, updateProfile, deleteProfile, getAllUserProfile } = require("../controllers/Profile");
@@ -33,7 +33,16 @@ router.get("/profile/getEnrolledCourses", auth, getEnrolledCourses);
 router.post("/course/createCourse", auth, createCourse);
 router.post("/course/editCourse", auth, editCourse);
 router.get("/course/getAllCourses", showAllCourses);
+router.delete("/course/deleteCourse", auth, deleteCourse);
+router.get("/course/getInstructorCourses",auth,getInstructorCourses);
 router.get("/course/getCourseDetails", getCourseDetails);
+router.post(
+    "/course/getInstructorCourseDetails",
+    auth,
+    isInstructor,
+    getInstructorCourseDetails
+);
+router.post("/course/getFullCourseDetails",auth,getFullCourseDetails);
 router.post("/course/addSection", auth, createSection);
 router.put("/course/updateSection", auth, updateSection);
 router.delete("/course/deleteSection", auth, deleteSection);
