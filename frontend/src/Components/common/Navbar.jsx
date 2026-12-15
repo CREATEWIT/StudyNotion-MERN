@@ -10,33 +10,38 @@ import {categories} from "../../services/apis.js";
 import {IoIosArrowDropdownCircle} from "react-icons/io";
 const Navbar = () =>{
     const {token} = useSelector((state) => state.auth);
-    console.log("Navbar Token:", token);
-    console.log("Token Type:", typeof token);
     const {user}  = useSelector((state) => state.profile);
     const {totalItems} = useSelector((state) => state.cart)
     const location = useLocation();
 
     //create SubLinks for Show Category in NavBar section
     const [subLinks, setSubLinks] = useState([]);
-const fetchSubLinks = async () => {
-    try {
-        const result = await apiConnector(
-            "GET",
-            categories.CATEGORIES_API
-        );
+    const [loading, setLoading] = useState(false);
 
-        const categoryData = result?.data?.allCategory;
+    const fetchSubLinks = async()=>{
+        setLoading(true);
 
-        console.log("Categories:", categoryData);
+        try{
+            const result = await apiConnector(
+                "GET",
+                categories.CATEGORIES_API
+            );
 
-        setSubLinks(
-            Array.isArray(categoryData) ? categoryData : []
-        );
-    } catch (error) {
-        console.error("Could not fetch categories:", error);
-        setSubLinks([]);
-    }
-};
+            const categoryData = result?.data?.allCategory;
+
+            setSubLinks(
+                Array.isArray(categoryData)?categoryData:[]
+            );
+
+        }catch(error){
+            console.error("Could not fetch Category:", error);
+            setSubLinks([]);
+
+        }finally{
+            setLoading(false);
+
+        }
+    };
 
 useEffect(() => {
     fetchSubLinks();
@@ -80,19 +85,19 @@ useEffect(() => {
             group-hover:visible group-hover:opacity-100"
         >
             {/* Triangle */}
-            <div
-                className="absolute left-1/2 top-0
-                h-5 w-5 -translate-x-1/2
-                -translate-y-1/2 rotate-45
-                bg-richblack-5"
-            />
+            <div className="absolute left-1/2 top-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-richblack-5"/>
 
             {/* Categories */}
-            {subLinks.length > 0 ? (
+        {loading ? (
+    <p className="relative z-10 text-sm text-center">Loading categories...</p>
+) : subLinks.length > 0 ? (
     subLinks.map((subLink) => (
         <Link
-            to={`/catalog/${subLink._id}`}
-            key={subLink._id}
+            to={`/catalog/${subLink.name
+        .split(" ")
+        .join("-")
+        .toLowerCase()}`}
+        key={subLink._id}
             className="relative z-10 block rounded px-0 py-1
                 text-richblack-900 hover:text-yellow-700"
         >
@@ -131,7 +136,7 @@ useEffect(() => {
             {/* Login/Signup/Dashboard */}
             <div className = "flex gap-x-4 items-center">
                 {
-                    user && user?.accountType != "Instructor" && (
+                    user && user?.accountType !== "Instructor" && (
                         <Link to ="/dashboard/cart" className="relative">
                             <AiOutlineShoppingCart/>
                             {
@@ -145,28 +150,23 @@ useEffect(() => {
                     )
                 }
                 {
-                    token === null && (
+                    !token && (
+                        <>
                         <Link to="/login">
-                            <button className="border border-richblack-700 bg-richblack-800 px-[12px] py-[8px]
-                            text-richblack-100 rounded-md">
-                                LogIn
-                            </button>
+                        <button className="border border-richblack-700 bg-richblack-800 px-[12px] py-[8px] text-richblack-100 rounded-md">
+                            Login
+                        </button>
                         </Link>
-                    )
-                }
-                {
-                    token === null && (
                         <Link to="/signup">
-                            <button className = "border border-richblack-700 bg-richblack-800 px-[12px] py-[8px] text-richblack-100 rounded-md">
-                                SignUp
-                            </button>
+                        <button className="border border-richblack-700 bg-richblack-800 px-[12px] py-[8px] text-richblack-100 rounded-md">
+                            SignUp
+                        </button>
+                        
                         </Link>
+                        </>
                     )
                 }
-                {
-                    token !== null && <ProfileDropDown/>
-                }
-
+                {token && <ProfileDropDown/>}
 
             </div>
             </div>

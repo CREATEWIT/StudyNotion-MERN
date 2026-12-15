@@ -1,4 +1,6 @@
 const Category = require("../models/Category");
+const Course = require("../models/Course");
+const mongoose = require("mongoose");
 
 //Create Tag Handler Function
 exports.createCategory = async(req,res) =>{
@@ -63,94 +65,117 @@ exports.showAllCategory = async(req,res) =>{
 }
 
 // CategoryPageDetails Handler
+
+
 exports.categoryPageDetails = async (req, res) => {
-try {
-    // Get Category ID
+  try {
     const { categoryId } = req.body;
 
-    // Get courses for the specified category
-    const selectedCategory = await Category.findById(categoryId).populate("courses").exec();
-
-    // Validate category
-    if (!selectedCategory) {
-        return res.status(404).json({
+    // Validate Category ID
+    if (!categoryId || !mongoose.Types.ObjectId.isValid(categoryId)) {
+      return res.status(400).json({
         success: false,
-        message: "Data Not Found",
-        });
+        message: "Invalid Category ID",
+      });
     }
 
-    // Get courses from different categories
+    // Fetch selected category and its courses + instructors
+    const selectedCategory = await Category.findById(categoryId)
+      .populate({
+        path: "courses",
+        populate: {
+          path: "courseInstructor",
+        },
+      })
+      .exec();
+
+    if (!selectedCategory) {
+      return res.status(404).json({
+        success: false,
+        message: "Category Not Found",
+      });
+    }
+
+    // Fetch other categories and their courses + instructors
     const differentCategory = await Category.find({
-        _id: { $ne: categoryId },
-        }).populate("courses").exec();
+      _id: { $ne: categoryId },
+    })
+      .populate({
+        path: "courses",
+        populate: {
+          path: "courseInstructor",
+        },
+      })
+      .exec();
 
-    // TODO: Calculate top-selling category
+    // Find category with highest total enrollments
     const topEnrolledCategory = await Course.aggregate([
-    {
+      {
         $project: {
-            category: 1,
-            enrollmentCount: {
-                $size: {
-                    $ifNull: ["$studentEnrolled", []]
-                }
-            }
-        }
-    },
-    {
+          category: 1,
+          enrollmentCount: {
+            $size: {
+              $ifNull: ["$studentEnrolled", []],
+            },
+          },
+        },
+      },
+      {
         $group: {
-            _id: "$category",
-            totalEnrollments: {
-                $sum: "$enrollmentCount"
-            }
-        }
-    },
-    {
+          _id: "$category",
+          totalEnrollments: {
+            $sum: "$enrollmentCount",
+          },
+        },
+      },
+      {
         $match: {
-            totalEnrollments: { $gt: 0 }
-        }
-    },
-    {
+          totalEnrollments: { $gt: 0 },
+        },
+      },
+      {
         $sort: {
-            totalEnrollments: -1
-        }
-    },
-    {
-        $limit: 1
-    },
-    {
+          totalEnrollments: -1,
+        },
+      },
+      {
+        $limit: 1,
+      },
+      {
         $lookup: {
-            from: "categories",
-            localField: "_id",
-            foreignField: "_id",
-            as: "categoryDetails"
-        }
-    },
-    {
-        $unwind: "$categoryDetails"
-    },
-    {
+          from: "categories",
+          localField: "_id",
+          foreignField: "_id",
+          as: "categoryDetails",
+        },
+      },
+      {
+        $unwind: "$categoryDetails",
+      },
+      {
         $project: {
-            _id: 0,
-            categoryDetails: 1,
-            totalEnrollments: 1
-        }
-    }
-]);
-
+          _id: 0,
+          categoryDetails: 1,
+          totalEnrollments: 1,
+        },
+      },
+    ]);
 
     return res.status(200).json({
-    success: true,
-    data: {
+      success: true,
+      data: {
         selectedCategory,
         differentCategory,
-        topEnrolledCategory: topEnrolledCategory[0] || null
-    }
-});} catch (error) {
-    console.error("Error in categoryPageDetails:", error);
+        topEnrolledCategory: topEnrolledCategory[0] || null,
+      },
+    });
+
+  } catch (error) {
+    console.error("CATEGORY PAGE DETAILS ERROR:", error);
 
     return res.status(500).json({
-        success: false,
-        message: "Internal Server Error",
-        });
-    }
+      success: false,
+      message: error.message,
+    });
+  }
 };

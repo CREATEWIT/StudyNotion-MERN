@@ -1,150 +1,191 @@
-const ratingAndReview = require("../models/ratingAndReview");
-const Course = require("../models/Course")
 
-//Create RatingAndReview Handler
-exports.creteRating = async(req,res) =>{
-    try{
-        //get Data
+const mongoose = require("mongoose");
+const RatingAndReview = require("../models/ratingAndReview");
+const Course = require("../models/Course");
+
+// Create Rating And Review Handler
+exports.creteRating = async (req, res) => {
+    try {
         const userId = req.user.id;
 
-        //fetched data from req body
-        const {rating,review,courseId} = req.body
+        const { rating, review, courseId } = req.body;
 
-        //check the user is enrolled or not
-        const ratingDetails = await Course.findOne({_id : courseId,
-            studentEnrolled:{$elemMatch: {$eq: userId}},
+        // Validate required fields
+        if (!rating || !review || !courseId) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required",
+            });
+        }
+
+        // Validate Course ID
+        if (!mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid course ID",
+            });
+        }
+
+        // Validate rating
+        const numericRating = Number(rating);
+
+        if (
+            !Number.isFinite(numericRating) ||
+            numericRating < 1 ||
+            numericRating > 5
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Rating must be between 1 and 5",
+            });
+        }
+
+        // Check whether student is enrolled
+        const ratingDetails = await Course.findOne({
+            _id: courseId,
+            studentEnrolled: userId,
         });
 
-        if(!ratingDetails){
+        if (!ratingDetails) {
             return res.status(404).json({
-                success : false,
-                message : "Student is not enrolled in this course",
+                success: false,
+                message: "Student is not enrolled in this course",
             });
         }
 
-        //check if user already reviewed the course :
-        const alreadyReview = await RatingAndReview.findOne(
-            {user:userId,
-            course : courseId,
+        // Check whether user already reviewed the course
+        const alreadyReview = await RatingAndReview.findOne({
+            user: userId,
+            course: courseId,
         });
 
-        if(alreadyReview){
+        if (alreadyReview) {
             return res.status(403).json({
-                success  : false,
-                message : "This Course Is already Review By User",
+                success: false,
+                message: "This course is already reviewed by the user",
             });
         }
 
-        //create rating and review
-        const ratingReview = await ratingAndReview.create({rating,
-            review,
-            user : userId,
-            course:courseId,
+        // Create rating and review
+        const ratingReview = await RatingAndReview.create({
+            rating: numericRating,
+            review: review.trim(),
+            user: userId,
+            course: courseId,
         });
 
-        //update course with this rating and review
-        const updatedReviewDetails = await Course.findByIdAndUpdate({_id :courseId},
-            {$push : {
-                ratingAndReview : ratingReview._id,
-            }},
-            {new : true}
-        );
-        console.log(updatedReviewDetails);
-
-        //return response
-        return res.status(400).json({
-            success : true,
-            message : "Rating And Review Created SuccessFully",
-            ratingReview
-        });
-        
-
-    }catch(error){
-        console.log(error);
-        return res.status(500).json({
-            success : false,
-            message : error.message,
-        });
-
-    }
-}
-
-
-//getAverageRating
-exports.getAverageRating = async(req,res) =>{
-    try{
-        //get Course Id
-        const courseId = req.body.courseId;
-
-        //calculate average
-        const result = await ratingAndReview.aggregate([
+        // Update course with rating and review ID
+        await Course.findByIdAndUpdate(
+            courseId,
             {
-                $match : {
-                    course : new mongoose.Types.ObjectId(courseId)
+                $push: {
+                    ratingAndReview: ratingReview._id,
                 },
             },
             {
-                $group : {
-                    _id : null,
-                    averageRating : {$avg : "$rating"},
-                }
+                new: true,
             }
-        ])
+        );
 
-        //rating return
-        if(result.length > 0){
-            return res.status(200).json({
-                success : true,
-                averageRating : result[0].averageRating,
-            })
+        // Return success response
+        return res.status(201).json({
+            success: true,
+            message: "Rating and review created successfully",
+            data: ratingReview,
+        });
+
+    } catch (error) {
+        console.error("CREATE RATING ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create rating and review",
+            error: error.message,
+        });
+    }
+};
+
+
+// Get Average Rating
+exports.getAverageRating = async (req, res) => {
+    try {
+        const { courseId } = req.body;
+
+        // Validate Course ID
+        if (!courseId || !mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid course ID is required",
+            });
         }
 
-        //if  no rating/Review rating
+        // Calculate average rating
+        const result = await RatingAndReview.aggregate([
+            {
+                $match: {
+                    course: new mongoose.Types.ObjectId(courseId),
+                },
+            },
+            {
+                $group: {
+                    _id: null,
+                    averageRating: {
+                        $avg: "$rating",
+                    },
+                    totalReviews: {
+                        $sum: 1,
+                    },
+                },
+            },
+        ]);
+
+        // Return average rating
         return res.status(200).json({
-            success :true,
-            message : "Average Rating is 0, no rating given till now",
-            averageRating:0,
-        })
-
-
-    }catch(error){
-        console.log(error);
-        return res.status(500).json({
-            success : false,
-            message : error.message,
-        })
-
-    }
-}
-
-//getAllRatingAndReview handler
-
-exports.getAllRatingAndReview = async(req,res) =>{
-    try{
-        const allReview = await ratingAndReview.find({})
-        .sort({rating : "desc"})
-        .populate({
-            $path : "user",
-            select : "firstName lastName email image",
-        })
-        .populate({
-            path : "course",
-            select : "courseName",
-        })
-        .exec();
-
-        return res.status(200).json({
-            success : true,
-            message : "All Review fetched Successfully",
-            data : allReview,
+            success: true,
+            averageRating: result[0]?.averageRating || 0,
+            totalReviews: result[0]?.totalReviews || 0,
         });
 
-    }catch(error){
-        console.log(error);
+    } catch (error) {
+        console.error("AVERAGE RATING ERROR:", error);
+
         return res.status(500).json({
-            success :false,
-            message : error.message,
+            success: false,
+            message: "Unable to calculate average rating",
+            error: error.message,
+        });
+    }
+};
+
+
+// Get All Rating And Reviews
+exports.getAllRatingAndReview = async (req, res) => {
+    try {
+        const allReview = await RatingAndReview.find({})
+            .sort({ rating: -1 })
+            .populate({
+                path: "user",
+                select: "firstName lastName email image",
+            })
+            .populate({
+                path: "course",
+                select: "courseName",
+            })
+            .exec();
+
+        return res.status(200).json({
+            success: true,
+            message: "All reviews fetched successfully",
+            data: allReview,
         });
 
+    } catch (error) {
+        console.error("GET ALL REVIEWS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch reviews",
+            error: error.message,
+        });
     }
-}
+};

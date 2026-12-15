@@ -51,11 +51,11 @@ router.put("/course/updateSubSection", auth, updateSubSection);
 router.delete("/course/deleteSubSection", auth, deleteSubSection);
 router.post("/course/createCategory", auth, createCategory);
 router.get("/course/showAllCategories", showAllCategory);
-router.get("/course/getCategoryPageDetails", categoryPageDetails);
+router.post("/course/getCategoryPageDetails", categoryPageDetails);
 
 // ==================== RATING & REVIEW ROUTES ====================
 router.post("/course/createRating", auth, creteRating);
-router.get("/course/getAverageRating", getAverageRating);
+router.post("/course/getAverageRating", getAverageRating);
 router.get("/course/getReviews", getAllRatingAndReview);
 
 // ==================== PAYMENT ROUTES ====================

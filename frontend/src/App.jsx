@@ -12,6 +12,7 @@ import ForgetPassword from "./pages/ForgetPassword";
 import Signup from "./pages/Signup";
 import UpdatePassword from "./pages/UpdatePassword";
 import VerifyEmail from "./pages/VerifyEmail.jsx";
+import Catalog from "./pages/Catalog.jsx";
 import About from "./pages/About.jsx";
 import Cart from "./Components/core/Dashboard/Cart";
 import AddCourse from "./Components/core/Dashboard/AddCourse/index.jsx";
@@ -34,6 +35,7 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/catalog/:catalogName" element={<Catalog />} />
 
         {/* Public Routes */}
         <Route
