@@ -25,6 +25,7 @@ import Error from "./pages/Error";
 import Settings from "./Components/core/Dashboard/Settings/index.jsx";
 import EnrolledCourses from "./Components/core/Dashboard/EnrolledCourses.jsx"
 import { ACCOUNT_TYPE } from "./utils/constants"
+import CourseDetails from "./pages/CourseDetails.jsx";
 
 function App() {
   const { user } = useSelector((state) => state.profile);
@@ -36,6 +37,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/catalog/:catalogName" element={<Catalog />} />
+        <Route path="/courses/:courseId" element={<CourseDetails  />} />
 
         {/* Public Routes */}
         <Route

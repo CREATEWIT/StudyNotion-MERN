@@ -10,6 +10,7 @@ export const endpoints = {
   RESETPASSWORD_API: BASE_URL + "/auth/reset-password",
 };
 
+
 // PROFILE ENDPOINTS
 export const profileEndpoints = {
   GET_USER_DETAILS_API: BASE_URL + "/profile/getUserDetails",
@@ -18,10 +19,11 @@ export const profileEndpoints = {
 
 // STUDENTS ENDPOINTS
 export const studentEndpoints = {
-  COURSE_PAYMENT_API: BASE_URL + "/payment/capturePayment",
-  COURSE_VERIFY_API: BASE_URL + "/payment/verifyPayment",
+  COURSE_PAYMENT_API: BASE_URL + "/course/capturePayment",
+  COURSE_VERIFY_API: BASE_URL + "/course/verifyPayment",
   SEND_PAYMENT_SUCCESS_EMAIL_API:
-    BASE_URL + "/payment/sendPaymentSuccessEmail",
+    BASE_URL + "/course/sendPaymentSuccessEmail",
+
 };
 
 // COURSE ENDPOINTS

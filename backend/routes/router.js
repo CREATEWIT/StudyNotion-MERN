@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { auth, isInstructor } = require("../middlewares/auth");
+const { auth, isInstructor,isStudent } = require("../middlewares/auth");
 
 const { sendOTP, signUp, Login, changePassword } = require("../controllers/Auth");
 const { createCourse, showAllCourses, getCourseDetails, editCourse,  getInstructorCourses,deleteCourse,getFullCourseDetails, getInstructorCourseDetails,} = require("../controllers/Course");
@@ -9,7 +9,7 @@ const { createSubSection, updateSubSection, deleteSubSection } = require("../con
 const { updateDisplayPicture, updateProfile, deleteProfile, getAllUserProfile } = require("../controllers/Profile");
 const { resetPasswordToken, resetPassword } = require("../controllers/ResetPassword");
 const { creteRating, getAverageRating, getAllRatingAndReview } = require("../controllers/RatingAndReview");
-const { capturePayments, verifySignature } = require("../controllers/Payments");
+const { capturePayment, verifyPayment , sendPaymentSuccessEmail,} = require("../controllers/Payments");
 const { createCategory, showAllCategory, categoryPageDetails } = require("../controllers/Category");
 const {getEnrolledCourses,} = require("../controllers/Profile");
 
@@ -59,7 +59,8 @@ router.post("/course/getAverageRating", getAverageRating);
 router.get("/course/getReviews", getAllRatingAndReview);
 
 // ==================== PAYMENT ROUTES ====================
-router.post("/payment/capturePayment", auth, capturePayments);
-router.post("/payment/verifyPayment", auth, verifySignature);
+router.post("/course/capturePayment", auth,isStudent, capturePayment);
+router.post("/course/verifyPayment", auth,isStudent, verifyPayment);
+router.post("/course/sendPaymentSuccessEmail",auth,isStudent,sendPaymentSuccessEmail);
 
 module.exports = router;
