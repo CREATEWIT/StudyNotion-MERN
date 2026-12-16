@@ -26,7 +26,7 @@ exports.auth = async (req, res, next) => {
         // Verify token
         const decoded = JWT.verify(
             token,
-            process.env.JWT_SECRETE
+            process.env.JWT_SECRET
         );
 
         // Attach decoded payload to request
