@@ -7,7 +7,7 @@ import { sidebarLinks } from "../../../data/dashboard-links";
 import { logout } from "../../../services/operations/authAPI";
 
 import SidebarLinks from "./SidebarLinks.jsx";
-import ConfirmationModal from "../../common/Confirmationmodal.jsx";
+import ConfirmationModal from "../../common/ConfirmationModal.jsx";
 
 import { GoSignOut } from "react-icons/go";
 
