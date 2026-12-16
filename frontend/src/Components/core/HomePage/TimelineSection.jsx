@@ -1,8 +1,8 @@
-import Logo1 from "../../../assets/TimelineLogo/Logo1.svg"
-import Logo2 from "../../../assets/TimelineLogo/Logo2.svg"
-import Logo3 from "../../../assets/TimelineLogo/Logo3.svg"
-import Logo4 from "../../../assets/TimelineLogo/Logo4.svg"
-import timelineImage from "../../../assets/Images/timelineImage.png"
+import Logo1 from "../../../assets/TimeLineLogo/Logo1.svg";
+import Logo2 from "../../../assets/TimeLineLogo/Logo2.svg";
+import Logo3 from "../../../assets/TimeLineLogo/Logo3.svg";
+import Logo4 from "../../../assets/TimeLineLogo/Logo4.svg";
+import timelineImage from "../../../assets/Images/TimelineImage.png";
 
 const timeline = [
     {
