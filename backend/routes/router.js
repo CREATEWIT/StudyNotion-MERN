@@ -35,7 +35,7 @@ router.post("/course/editCourse", auth, editCourse);
 router.get("/course/getAllCourses", showAllCourses);
 router.delete("/course/deleteCourse", auth, deleteCourse);
 router.get("/course/getInstructorCourses",auth,getInstructorCourses);
-router.get("/course/getCourseDetails", getCourseDetails);
+router.post("/course/getCourseDetails", getCourseDetails);
 router.post(
     "/course/getInstructorCourseDetails",
     auth,

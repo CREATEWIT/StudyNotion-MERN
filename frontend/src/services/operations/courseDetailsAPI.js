@@ -53,9 +53,9 @@ export const getAllCourses = async () => {
 
 
 // Fetch public course details
+
 export const fetchCourseDetails = async (courseId) => {
     const toastId = toast.loading("Loading...");
-    let result = null;
 
     try {
         const response = await apiConnector(
@@ -64,15 +64,13 @@ export const fetchCourseDetails = async (courseId) => {
             { courseId }
         );
 
-        console.log("COURSE DETAILS API RESPONSE:", response);
-
         if (!response?.data?.success) {
             throw new Error(
                 response?.data?.message || "Could not fetch course details"
             );
         }
 
-        result = response.data;
+        return response.data;
 
     } catch (error) {
         console.error("COURSE_DETAILS_API ERROR:", error);
@@ -80,10 +78,12 @@ export const fetchCourseDetails = async (courseId) => {
         toast.error(
             error?.response?.data?.message || error.message
         );
-    }
 
-    toast.dismiss(toastId);
-    return result;
+        throw error;
+
+    } finally {
+        toast.dismiss(toastId);
+    }
 };
 
 

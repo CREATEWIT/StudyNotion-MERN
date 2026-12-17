@@ -13,6 +13,7 @@
     "@openrouter/sdk": "^1.4.25",
     "@reduxjs/toolkit": "^2.13.0",
     "axios": "^1.20.0",
+    "copy-to-clipboard": "^4.0.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.93.0",
