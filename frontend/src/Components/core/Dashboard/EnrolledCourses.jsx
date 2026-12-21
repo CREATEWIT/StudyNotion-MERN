@@ -2,12 +2,14 @@
 import { useSelector } from "react-redux";
 import { useState, useEffect } from "react";
 import { getUserEnrolledCourses } from "../../../services/operations/profileAPI.js";
+import { useNavigate } from "react-router-dom";
 
 const EnrolledCourses = () => {
     const { token } = useSelector((state) => state.auth);
 
     const [enrolledCourses, setEnrolledCourses] = useState([]);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
     const getEnrolledCourses = async () => {
         try {
@@ -83,7 +85,12 @@ const EnrolledCourses = () => {
                         >
 
                             {/* Course Information */}
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-4 cursor-pointer"
+                                onClick={()=>{
+                                    navigate(
+                                        `/view-course/${course?._id}/section/${course.courseContent?.[0]?._id}/sub-section/${course?.courseContent?.[0]?.subSection?.[0]?._id}`
+                                    );
+                                }}>
 
                                 <img
                                     src={course.thumbnail}

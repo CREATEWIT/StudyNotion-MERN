@@ -13,6 +13,7 @@
     "react-redux": "^9.3.0",
     "react-super-responsive-table": "^6.0.2",
     "redux-toolkit": "^1.1.2",
-    "swiper": "^14.5.0"
+    "swiper": "^14.5.0",
+    "video.js": "^10.10.0"
   }
 }

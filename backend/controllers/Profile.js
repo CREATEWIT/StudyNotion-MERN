@@ -2,6 +2,7 @@
 const Profile = require("../models/Profile");
 const User = require("../models/User");
 const { cloudinary } = require("../config/cloudinary");
+const CourseProgress = require("../models/CourseProgress");
 
 // ========================================
 // Update Profile Details
@@ -255,6 +256,7 @@ exports.getAllUserProfile = async (req, res) => {
 // ========================================
 // Get User Enrolled Courses
 // ========================================
+
 exports.getEnrolledCourses = async (req, res) => {
     try {
         const id = req.user?.id;
@@ -275,8 +277,7 @@ exports.getEnrolledCourses = async (req, res) => {
                         path: "subSection",
                     },
                 },
-            })
-            .exec();
+            });
 
         if (!userDetails) {
             return res.status(404).json({
@@ -285,11 +286,45 @@ exports.getEnrolledCourses = async (req, res) => {
             });
         }
 
+        const coursesWithProgress = await Promise.all(
+            (userDetails.courses || []).map(async (course) => {
+
+                const progress = await CourseProgress.findOne({
+                    courseID: course._id,
+                    userId: id,
+                }).select("completedVideo");
+
+                const completedVideos =
+                    progress?.completedVideo || [];
+
+                const totalLectures = (course.courseContent || [])
+                    .reduce(
+                        (total, section) =>
+                            total + (section.subSection?.length || 0),
+                        0
+                    );
+
+                const progressPercentage = totalLectures > 0
+                    ? Math.round(
+                        (completedVideos.length / totalLectures) * 100
+                    )
+                    : 0;
+
+                return {
+                    ...course.toObject(),
+                    completedVideos,
+                    totalLectures,
+                    progressPercentage,
+                };
+            })
+        );
+
         return res.status(200).json({
             success: true,
             message: "Enrolled courses fetched successfully",
-            data: userDetails.courses,
+            data: coursesWithProgress,
         });
+
     } catch (error) {
         console.error("Get Enrolled Courses Error:", error);
 

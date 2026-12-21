@@ -18,6 +18,7 @@ const {
     GET_ALL_INSTRUCTOR_COURSES_API,
     DELETE_COURSE_API,
     GET_INSTRUCTOR_COURSE_DETAILS_API,
+    GET_FULL_COURSE_DETAILS_AUTHENTICATED,
     CREATE_RATING_API,
     LECTURE_COMPLETION_API,
 } = courseEndpoints;
@@ -499,7 +500,7 @@ export const deleteCourse = async (data, token) => {
 
 
 // Get instructor course details for Edit Course page
-export const getFullDetailsOfCourse = async (courseId, token) => {
+export const getFullInstructorDetailsOfCourse = async (courseId, token) => {
     const toastId = toast.loading("Loading course details...");
 
     let result = null;
@@ -549,11 +550,41 @@ export const getFullDetailsOfCourse = async (courseId, token) => {
     return result;
 };
 
+// get full details of a course
+export const getFullDetailsOfCourse = async (courseId, token) => {
+  const toastId = toast.loading("Loading...")
+  //   dispatch(setLoading(true));
+  let result = null
+  try {
+    const response = await apiConnector(
+      "POST",
+      GET_FULL_COURSE_DETAILS_AUTHENTICATED,
+      {
+        courseId,
+      },
+      {
+        Authorization: `Bearer ${token}`,
+      }
+    )
+    console.log("COURSE_FULL_DETAILS_API API RESPONSE............", response)
 
-// Mark a lecture as complete
+    if (!response.data.success) {
+      throw new Error(response.data.message)
+    }
+    result = response?.data?.data
+  } catch (error) {
+    console.log("COURSE_FULL_DETAILS_API API ERROR............", error)
+    result = error.response.data
+    // toast.error(error.response.data.message);
+  }
+  toast.dismiss(toastId)
+  //   dispatch(setLoading(false));
+  return result
+}
+
+
 export const markLectureAsComplete = async (data, token) => {
-    let result = null;
-    const toastId = toast.loading("Loading...");
+    const toastId = toast.loading("Marking lecture as completed...");
 
     try {
         const response = await apiConnector(
@@ -567,33 +598,35 @@ export const markLectureAsComplete = async (data, token) => {
 
         console.log(
             "MARK LECTURE AS COMPLETE API RESPONSE:",
-            response
+            response.data
         );
 
-        if (!response?.data?.message) {
+        if (!response?.data?.success) {
             throw new Error(
-                response?.data?.error || "Could not complete lecture"
+                response?.data?.message || "Could not complete lecture"
             );
         }
 
-        toast.success("Lecture Completed");
-        result = true;
+        toast.success("Lecture completed successfully");
+
+        return true;
 
     } catch (error) {
         console.error("MARK LECTURE AS COMPLETE ERROR:", error);
 
         toast.error(
-            error?.response?.data?.message || error.message
+            error?.response?.data?.message ||
+            error.message ||
+            "Failed to complete lecture"
         );
 
-        result = false;
+        return false;
 
     } finally {
         toast.dismiss(toastId);
     }
-
-    return result;
 };
+
 
 
 // Create a course rating

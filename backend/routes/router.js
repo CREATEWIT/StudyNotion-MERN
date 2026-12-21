@@ -3,7 +3,7 @@ const router = express.Router();
 const { auth, isInstructor,isStudent } = require("../middlewares/auth");
 
 const { sendOTP, signUp, Login, changePassword } = require("../controllers/Auth");
-const { createCourse, showAllCourses, getCourseDetails, editCourse,  getInstructorCourses,deleteCourse,getFullCourseDetails, getInstructorCourseDetails,} = require("../controllers/Course");
+const { createCourse, showAllCourses, getCourseDetails, editCourse,  getInstructorCourses,deleteCourse,getFullCourseDetails, getInstructorCourseDetails, updateCourseProgress} = require("../controllers/Course");
 const { createSection, updateSection, deleteSection } = require("../controllers/Section");
 const { createSubSection, updateSubSection, deleteSubSection } = require("../controllers/SubSection");
 const { updateDisplayPicture, updateProfile, deleteProfile, getAllUserProfile } = require("../controllers/Profile");
@@ -41,6 +41,12 @@ router.post(
     auth,
     isInstructor,
     getInstructorCourseDetails
+);
+router.post(
+    "/course/updateCourseProgress",
+    auth,
+    isStudent,
+    updateCourseProgress
 );
 router.post("/course/getFullCourseDetails",auth,getFullCourseDetails);
 router.post("/course/addSection", auth, createSection);
