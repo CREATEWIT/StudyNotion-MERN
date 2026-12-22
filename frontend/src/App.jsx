@@ -31,6 +31,7 @@ import { ACCOUNT_TYPE } from "./utils/constants";
 import { ViewCourseDetails } from "./pages/ViewCourseDetails";
 import VideoDetails from "./Components/core/ViewCourse/VideoDetails";
 import Error from "./pages/Error";
+import Instructor from './Components/core/Dashboard/InstructorDashboard/instructor.jsx';
 
 function App() {
     const { user } = useSelector((state) => state.profile);
@@ -100,46 +101,23 @@ function App() {
                         </PrivateRoute>
                     }
                 >
-                    <Route
-                        path="/dashboard/my-profile"
-                        element={<MyProfile />}
-                    />
-
-                    <Route
-                        path="/dashboard/setting"
-                        element={<Settings />}
-                    />
+                    <Route path="/dashboard/my-profile" element={<MyProfile />}/>
+                    <Route path="/dashboard/setting" element={<Settings />}/>
 
                     {user?.accountType === ACCOUNT_TYPE.STUDENT && (
                         <>
-                            <Route
-                                path="/dashboard/enrolled-courses"
-                                element={<EnrolledCourses />}
-                            />
-
-                            <Route
-                                path="/dashboard/cart"
-                                element={<Cart />}
-                            />
+                            <Route path="/dashboard/enrolled-courses" element={<EnrolledCourses />}/>
+                            <Route path="/dashboard/cart" element={<Cart />}/>
                         </>
                     )}
 
                     {user?.accountType === ACCOUNT_TYPE.INSTRUCTOR && (
                         <>
-                            <Route
-                                path="/dashboard/add-course"
-                                element={<AddCourse />}
-                            />
+                        <Route path="/dashboard/instructor" element={<Instructor />}/>
+                        <Route path="/dashboard/add-course"element={<AddCourse />}/>
+                        <Route path="/dashboard/my-courses"element={<MyCourses />}/>
 
-                            <Route
-                                path="/dashboard/my-courses"
-                                element={<MyCourses />}
-                            />
-
-                            <Route
-                                path="/dashboard/edit-course/:courseId"
-                                element={<EditCourse />}
-                            />
+                            <Route path="/dashboard/edit-course/:courseId" element={<EditCourse />}/>
                         </>
                     )}
                 </Route>

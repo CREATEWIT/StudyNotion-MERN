@@ -7,6 +7,8 @@ import FoundingStory from "../assets/Images/FoundingStory.png";
 import StatsComponent from "../Components/core/AboutPage/Stats.jsx";
 import LearningGrid from "../Components/core/AboutPage/LearningGrid.jsx";
 import ContactFormSection from "../Components/core/AboutPage/ContactFormSection.jsx";
+import ReviewSlider from "../Components/common/ReviewSlider.jsx";
+import Footer from "../Components/common/Footer.jsx";
 const About = ()=>{
     return(
         <div className="mx-auto text-white mt-[100px] w-11/12 max-w-maxContent">
@@ -112,12 +114,15 @@ const About = ()=>{
                 <ContactFormSection/>
             </section>
 
-            {/* Review slider*/}
+            {/* Review slider  section 6*/}
             <section>
                 <div>
-                    Review from other learner
+                    <ReviewSlider/>
                 </div>
             </section>
+
+            {/* Footer Section 7 */}
+            <Footer/>
         </div>
     )
 }

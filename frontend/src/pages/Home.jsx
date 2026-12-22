@@ -9,6 +9,8 @@ import LearningLanguageSection from "../Components/core/HomePage/LearningLanguag
 import CodeBlocks from "../Components/core/HomePage/CodeBlocks";
 import InstructorSection from "../Components/core/HomePage/InstructorSection";
 import ExploreMore from "../Components/core/HomePage/ExploreMore";
+import ReviewSlider from "../Components/common/ReviewSlider.jsx";
+import Footer from "../Components/common/Footer.jsx";
 
 //Home Function
 const Home = () => {
@@ -181,14 +183,14 @@ const Home = () => {
         
         <InstructorSection/>
         <h2 className = "text-center text-4xl font-semibold mt-10">
-            review from other learner
-
             {/* Review Slider Here */}
+            <ReviewSlider/>
         </h2>
 
         </div>
 
         {/* Section4 */}
+        <Footer/>
     </div>
     )
 }

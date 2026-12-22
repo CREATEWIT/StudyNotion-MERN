@@ -6,7 +6,7 @@ const { sendOTP, signUp, Login, changePassword } = require("../controllers/Auth"
 const { createCourse, showAllCourses, getCourseDetails, editCourse,  getInstructorCourses,deleteCourse,getFullCourseDetails, getInstructorCourseDetails, updateCourseProgress} = require("../controllers/Course");
 const { createSection, updateSection, deleteSection } = require("../controllers/Section");
 const { createSubSection, updateSubSection, deleteSubSection } = require("../controllers/SubSection");
-const { updateDisplayPicture, updateProfile, deleteProfile, getAllUserProfile } = require("../controllers/Profile");
+const { updateDisplayPicture, updateProfile, deleteProfile, getAllUserProfile, instructorDashboard} = require("../controllers/Profile");
 const { resetPasswordToken, resetPassword } = require("../controllers/ResetPassword");
 const { creteRating, getAverageRating, getAllRatingAndReview } = require("../controllers/RatingAndReview");
 const { capturePayment, verifyPayment , sendPaymentSuccessEmail,} = require("../controllers/Payments");
@@ -27,7 +27,7 @@ router.put("/profile/updateProfile", auth, updateProfile);
 router.delete("/profile/deleteProfile", auth, deleteProfile);
 router.get("/profile/getUserDetails", auth, getAllUserProfile);
 router.get("/profile/getEnrolledCourses", auth, getEnrolledCourses);
-
+router.get("/profile/instructorDashboard",auth,isInstructor,instructorDashboard);
 
 // ==================== COURSE & CATEGORY ROUTES ====================
 router.post("/course/createCourse", auth, createCourse);

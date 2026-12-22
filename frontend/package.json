@@ -13,8 +13,10 @@
     "@openrouter/sdk": "^1.4.25",
     "@reduxjs/toolkit": "^2.13.0",
     "axios": "^1.20.0",
+    "chart.js": "^4.6.3",
     "copy-to-clipboard": "^4.0.2",
     "react": "^19.2.8",
+    "react-chartjs-2": "^6.0.2",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.93.0",
     "react-hot-toast": "^2.6.1",
@@ -22,6 +24,7 @@
     "react-otp-input": "^3.1.1",
     "react-redux": "^9.3.0",
     "react-router-dom": "^7.18.4",
+    "react-simple-star-rating": "^5.1.7",
     "react-super-responsive-table": "^6.0.2",
     "react-type-animation": "^3.2.0",
     "swiper": "^14.5.0"

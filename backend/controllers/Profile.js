@@ -3,6 +3,7 @@ const Profile = require("../models/Profile");
 const User = require("../models/User");
 const { cloudinary } = require("../config/cloudinary");
 const CourseProgress = require("../models/CourseProgress");
+const Course = require("../models/Course");
 
 // ========================================
 // Update Profile Details
@@ -331,6 +332,59 @@ exports.getEnrolledCourses = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Unable to fetch enrolled courses",
+        });
+    }
+};
+
+
+
+
+exports.instructorDashboard = async (req, res) => {
+    try {
+        const instructorId = req.user?.id;
+
+        if (!instructorId) {
+            return res.status(401).json({
+                success: false,
+                message: "Instructor authentication required",
+            });
+        }
+
+        // Fetch courses belonging to this instructor
+        const courseDetails = await Course.find({
+            courseInstructor: instructorId,
+        });
+
+        // Calculate dashboard statistics
+        const courseData = courseDetails.map((course) => {
+            const totalStudentsEnrolled =
+                course.studentEnrolled?.length || 0;
+
+            const totalAmountGenerated =
+                totalStudentsEnrolled * (course.price || 0);
+
+            return {
+                _id: course._id,
+                courseName: course.courseName,
+                courseDescription: course.courseDescription,
+                totalStudentsEnrolled,
+                totalAmountGenerated,
+            };
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Instructor dashboard data fetched successfully",
+            coursesData: courseData,
+        });
+
+    } catch (error) {
+        console.error("Instructor Dashboard Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch instructor dashboard data",
+            error: error.message,
         });
     }
 };
