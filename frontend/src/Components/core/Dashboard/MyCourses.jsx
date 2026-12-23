@@ -43,32 +43,40 @@ const MyCourses = () => {
     }, [token]);
 
     return (
-        <div className="text-white">
+        <div className="w-full min-w-0 text-white">
 
-            <div className="mb-8 flex items-center justify-between">
+            {/* Page Header */}
+            <div className="mb-6 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
                 <h1 className="text-2xl font-semibold">
                     My Courses
                 </h1>
 
-                <IconBtn
-                    text="Add Course"
-                    onClick={() =>
-                        navigate("/dashboard/add-course")
-                    }
-                />
+                <div className="w-fit">
+                    <IconBtn
+                        text="Add Course"
+                        onClick={() =>
+                            navigate("/dashboard/add-course")
+                        }
+                    />
+                </div>
+
             </div>
 
+            {/* Courses Content */}
             {loading ? (
                 <div className="py-10 text-center">
                     Loading your courses...
                 </div>
             ) : courses.length > 0 ? (
-                <CoursesTable
-                    courses={courses}
-                    setCourses={setCourses}
-                />
+                <div className="w-full min-w-0">
+                    <CoursesTable
+                        courses={courses}
+                        setCourses={setCourses}
+                    />
+                </div>
             ) : (
-                <div className="rounded-lg border border-richblack-700 p-10 text-center">
+                <div className="rounded-lg border border-richblack-700 p-5 sm:p-10 text-center">
                     <p className="text-lg">
                         You haven't created any courses yet.
                     </p>

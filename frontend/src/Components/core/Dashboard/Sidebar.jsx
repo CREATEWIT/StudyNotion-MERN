@@ -10,8 +10,9 @@ import SidebarLinks from "./SidebarLinks.jsx";
 import ConfirmationModal from "../../common/ConfirmationModal.jsx";
 
 import { GoSignOut } from "react-icons/go";
+import { FiX } from "react-icons/fi";
 
-const Sidebar = () => {
+const Sidebar = ({ onClose }) => {
 
     const { user, loading: profileLoading } = useSelector(
         (state) => state.profile
@@ -27,15 +28,24 @@ const Sidebar = () => {
     const [confirmationModal, setConfirmationModal] = useState(null);
 
     if (profileLoading || authLoading) {
-        return (
-            <div className="mt-10">
-                Loading...
-            </div>
-        );
+        return <div className="mt-10">Loading...</div>;
     }
 
     return (
-        <div>
+        <div className="flex min-h-full flex-col">
+
+            {/* Mobile Close Button */}
+            <div className="flex justify-end p-3 md:hidden">
+                <button
+                    onClick={onClose}
+                    className="text-richblack-5"
+                    aria-label="Close dashboard menu"
+                >
+                    <FiX className="text-2xl" />
+                </button>
+            </div>
+
+            {/* Dashboard Links */}
             <div>
                 {sidebarLinks.map((link) => {
 
@@ -58,6 +68,7 @@ const Sidebar = () => {
 
             <div className="mx-auto mt-6 mb-6 h-[1px] w-10/12 bg-richblack-600" />
 
+            {/* Settings and Logout */}
             <div className="flex flex-col">
 
                 <SidebarLinks

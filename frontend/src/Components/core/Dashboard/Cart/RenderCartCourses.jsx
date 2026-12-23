@@ -14,7 +14,8 @@ const RenderCartCourses = () => {
     }
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
+
             {cart.map((course) => {
                 const reviews = course?.ratingAndReviews ?? [];
 
@@ -28,18 +29,21 @@ const RenderCartCourses = () => {
                 return (
                     <div
                         key={course._id}
-                        className="flex flex-col gap-5 border-b border-richblack-700 pb-6 last:border-none last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                        className="flex min-w-0 flex-col gap-4 border-b border-richblack-700 pb-6 last:border-none last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
                     >
+
                         {/* Course Information */}
-                        <div className="flex flex-1 flex-col gap-4 sm:flex-row">
+                        <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row">
+
                             <img
                                 src={course?.thumbnail}
                                 alt={course?.courseName || "Course thumbnail"}
-                                className="h-40 w-full rounded-xl object-cover sm:h-28 sm:w-44"
+                                className="h-44 w-full shrink-0 rounded-xl object-cover sm:h-28 sm:w-40 lg:w-44"
                             />
 
-                            <div className="flex flex-col gap-2">
-                                <h3 className="text-lg font-semibold text-richblack-5">
+                            <div className="flex min-w-0 flex-col gap-2">
+
+                                <h3 className="break-words text-base font-semibold text-richblack-5 sm:text-lg">
                                     {course?.courseName}
                                 </h3>
 
@@ -49,6 +53,7 @@ const RenderCartCourses = () => {
 
                                 {/* Rating */}
                                 <div className="flex flex-wrap items-center gap-2">
+
                                     <span className="font-semibold text-yellow-100">
                                         {averageRating
                                             ? averageRating.toFixed(1)
@@ -78,31 +83,38 @@ const RenderCartCourses = () => {
                                     <span className="text-xs text-richblack-400">
                                         ({reviews.length} ratings)
                                     </span>
+
                                 </div>
 
                                 <p className="text-xs text-richblack-400">
                                     Lifetime access to course content
                                 </p>
+
                             </div>
                         </div>
 
                         {/* Price and Remove */}
-                        <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                        <div className="flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end">
+
                             <p className="text-xl font-bold text-yellow-50">
                                 ₹{Number(course?.price || 0).toLocaleString("en-IN")}
                             </p>
 
                             <button
+                                type="button"
                                 onClick={() => dispatch(removeFromCart(course._id))}
+                                aria-label={`Remove ${course?.courseName || "course"} from cart`}
                                 className="flex items-center gap-2 rounded-lg border border-pink-700/40 bg-pink-900/20 px-4 py-2.5 text-sm font-medium text-pink-200 transition hover:bg-pink-900/40"
                             >
                                 <RiDeleteBin6Line size={17} />
                                 Remove
                             </button>
+
                         </div>
                     </div>
                 );
             })}
+
         </div>
     );
 };
