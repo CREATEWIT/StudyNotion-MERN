@@ -35,6 +35,7 @@ export function updateDisplayPicture(token, formData) {
       }
 
       dispatch(setUser(response.data.data));
+      console.log("UPDATED USER:", response.data.data);
 
       toast.success("Display Picture Updated Successfully");
 
@@ -79,9 +80,10 @@ export function updateProfile(token, formData) {
       }
 
       // Extract updated user details
+
       const updatedUserDetails =
-        response.data.updatedUserDetails ||
-        response.data.data?.updatedUserDetails ||
+        response.data.profileDetails ||
+        response.data.data?.profileDetails ||
         response.data.data?.user ||
         response.data.user;
 

@@ -96,7 +96,8 @@ export function login(email, password, navigate) {
         password,
       })
 
-      console.log("LOGIN API RESPONSE............", response)
+      console.log("Login successful:", response.data.success);
+      console.log("Logged-in user:", response.data.user);
 
       if (!response.data.success) {
         throw new Error(response.data.message)
