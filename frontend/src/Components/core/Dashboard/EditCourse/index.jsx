@@ -5,7 +5,9 @@ import { useParams } from "react-router-dom";
 
 import RenderSteps from "../AddCourse/RenderSteps.jsx";
 
-import { getFullDetailsOfCourse } from "../../../../services/operations/courseDetailsAPI";
+import {
+    getFullInstructorDetailsOfCourse
+} from "../../../../services/operations/courseDetailsAPI.js";
 
 import {
     setCourse,
@@ -14,7 +16,6 @@ import {
 
 const EditCourse = () => {
     const dispatch = useDispatch();
-
     const { courseId } = useParams();
 
     const { course } = useSelector((state) => state.course);
@@ -23,16 +24,20 @@ const EditCourse = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        let isMounted = true;
+
         const populateCourseDetails = async () => {
             try {
                 setLoading(true);
 
-                const result = await getFullDetailsOfCourse(
+                const result = await getFullInstructorDetailsOfCourse(
                     courseId,
                     token
                 );
 
                 console.log("EDIT COURSE DETAILS:", result);
+
+                if (!isMounted) return;
 
                 if (result && result._id) {
                     dispatch(setEditCourse(true));
@@ -43,15 +48,27 @@ const EditCourse = () => {
 
             } catch (error) {
                 console.error("POPULATE COURSE ERROR:", error);
-                dispatch(setCourse(null));
+
+                if (isMounted) {
+                    dispatch(setCourse(null));
+                }
             } finally {
-                setLoading(false);
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         };
 
         if (courseId && token) {
             populateCourseDetails();
+        } else {
+            setLoading(false);
+            dispatch(setCourse(null));
         }
+
+        return () => {
+            isMounted = false;
+        };
     }, [courseId, token, dispatch]);
 
     if (loading) {
