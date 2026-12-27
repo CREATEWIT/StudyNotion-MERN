@@ -1,6 +1,4 @@
 
-const User = require("../models/User")
-const cookieParser = require("cookie-parser");
 const JWT = require("jsonwebtoken");
 require("dotenv").config();
 
@@ -8,7 +6,7 @@ require("dotenv").config();
 exports.auth = async (req, res, next) => {
     try {
         // Extract token safely
-        const authHeader = req.headers.authorization;
+        const authHeader = req.headers?.authorization;
 
         let token = req.cookies?.token || req.body?.token;
 
@@ -52,34 +50,49 @@ exports.auth = async (req, res, next) => {
 
 
 //isStudent
-exports.isStudent = async(req,res,next) =>{
-    try{
-        if(req.user.accountType !== "Student"){
+exports.isStudent = (req, res, next) => {
+    try {
+        if (!req.user) {
             return res.status(401).json({
-                success : false,
-                message : "This is protected Route, Only For Students"
-            })
+                success: false,
+                message: "Authentication Required"
+            });
         }
-        next()
 
-    }catch(error){
+        if (req.user.accountType !== "Student") {
+            return res.status(403).json({
+                success: false,
+                message: "This is protected Route, Only For Students"
+            });
+        }
+
+        return next();
+
+    } catch (error) {
         return res.status(500).json({
-            success : false,
-            message : "User Role Cant not verified,please try again later",
+            success: false,
+            message: "User Role Cannot Be Verified, Please Try Again Later"
         });
     }
-}
+};
 
 //isAdmin Route
 exports.isAdmin = (req,res,next) =>{
     try{
-        if(req.user.accountType !== "Admin"){
+
+        if(!req.user){
             return res.status(401).json({
+            success: false,
+            message: "Authentication Required"
+        });
+        }
+        if(req.user.accountType !== "Admin"){
+            return res.status(403).json({
                 success : false,
                 message : "This Route is Protected for only Admin",
             });
         }
-        next()
+        return next()
 
     }catch(error){
         return res.status(500).json({
@@ -90,20 +103,28 @@ exports.isAdmin = (req,res,next) =>{
     }
 }
 //Instructor Route
-exports.isInstructor = (req,res,next) =>{
-    try{
-        if(req.user.accountType !== "Instructor"){
+exports.isInstructor = (req, res, next) => {
+    try {
+        if (!req.user) {
             return res.status(401).json({
-                success : false,
-                message : "The Route Is Only For Instructor"
-            })
+                success: false,
+                message: "Authentication Required"
+            });
         }
-        next()
 
-    }catch(error){
+        if (req.user.accountType !== "Instructor") {
+            return res.status(403).json({
+                success: false,
+                message: "The Route Is Only For Instructor"
+            });
+        }
+
+        return next();
+
+    } catch (error) {
         return res.status(500).json({
-            success : false,
-            message : "User Role Can Not be Verified,please try Again Later",
+            success: false,
+            message: "User Role Cannot Be Verified, Please Try Again Later"
         });
     }
-}
+};

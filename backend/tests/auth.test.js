@@ -20,10 +20,10 @@ test("should return 401 when token is missing:",async()=>{
 
         expect(res.status).toHaveBeenCalledWith(401);
 
-        expect(res.json({
-            success:false,
-            message:"Authentication token missing"
-        }));
+        expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        message: "Authentication token missing"
+        });
 
         expect(next).not.toHaveBeenCalled();
     
@@ -236,7 +236,7 @@ test("should reject Instructor from accessing student route", async () => {
 
     await isStudent(req, res, next);
 
-    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.status).toHaveBeenCalledWith(403);
 
     expect(res.json).toHaveBeenCalledWith({
         success: false,
@@ -282,7 +282,7 @@ test("should reject Student to access the admin route:", async()=>{
     const next = jest.fn();
     await isAdmin(req,res,next);
 
-    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.status).toHaveBeenCalledWith(403);
     expect(res.json).toHaveBeenCalledWith({
         success:false,
         message:"This Route is Protected for only Admin"
@@ -290,7 +290,26 @@ test("should reject Student to access the admin route:", async()=>{
     expect(next).not.toHaveBeenCalled();
 });
 
+test("should reject Instructor from accessing admin route", () => {
+    const req = {
+        user: {
+            id: "instructor123",
+            accountType: "Instructor"
+        }
+    };
 
+    const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+    };
+
+    const next = jest.fn();
+
+    isAdmin(req, res, next);
+
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+});
 test("should allow Instructor to access instructor route", () => {
 
     const req = {
@@ -332,7 +351,7 @@ test("should reject Student from accessing instructor route", () => {
 
     isInstructor(req, res, next);
 
-    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.status).toHaveBeenCalledWith(403);
 
     expect(res.json).toHaveBeenCalledWith({
         success: false,
@@ -342,5 +361,121 @@ test("should reject Student from accessing instructor route", () => {
     expect(next).not.toHaveBeenCalled();
 });
 
+test("should reject expired token", async()=>{
+    JWT.verify.mockImplementation(()=>{
+        throw new Error("jwt expired");
+    });
 
+    const req ={
+        header:{
+            authorization:"Bearer Token expired"
+        },
+        cookies:{},
+        body:{}
+    };
+
+    const res = {
+        status:jest.fn().mockReturnThis(),
+        json:jest.fn()
+    };
+
+    const next = jest.fn();
+    await auth(req,res,next);
+
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+        success:false,
+        message:"Authentication token missing"
+    });
+    expect(next).not.toHaveBeenCalled();
+});
+
+test("should return 401 when the when user is not authenticated",()=>{
+    const req = {};
+    const res = {
+        status:jest.fn().mockReturnThis(),
+        json:jest.fn()
+    };
+
+    const next = jest.fn();
+    isAdmin(req,res,next);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+        success:false,
+        message:"Authentication Required",
+    });
+    expect(next).not.toHaveBeenCalled();
+});
+
+test("should return 403 when user is not a Admin", ()=>{
+    const req = {
+        user:{
+            id:"instructor123",
+            accountType:"Instructor"
+        }
+    };
+
+    const res = {
+        status:jest.fn().mockReturnThis(),
+        json:jest.fn()
+    };
+
+    const next = jest.fn();
+    isAdmin(req,res,next);
+
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith({
+        success:false,
+        message:"This Route is Protected for only Admin"
+    });
+    expect(next).not.toHaveBeenCalled();
+});
+
+test("should reject Admin from accessing student route", () => {
+    const req = {
+        user: {
+            id: "admin123",
+            accountType: "Admin"
+        }
+    };
+
+    const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+    };
+
+    const next = jest.fn();
+
+    isStudent(req, res, next);
+
+    expect(res.status).toHaveBeenCalledWith(403);
+
+    expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        message: "This is protected Route, Only For Students"
+    });
+
+    expect(next).not.toHaveBeenCalled();
+});
+
+test("should reject 401 when req.user is missing in student route",()=>{
+    const req ={};
+
+    const res = {
+        status:jest.fn().mockReturnThis(),
+        json:jest.fn()
+    };
+
+    const next = jest.fn();
+    isStudent(req,res,next);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+        success:false,
+        message:"Authentication Required"
+    });
+    expect(next).not.toHaveBeenCalled();
+});
 })
